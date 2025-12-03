@@ -1,0 +1,22 @@
+{
+  "name": "many-proposal-stripe",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "dwolla-v2": "^3.0.3",
+    "express": "^5.1.0",
+    "node-cron": "^3.0.3",
+    "plaid": "^28.0.0",
+    "stripe": "^20.0.0"
+  }
+}

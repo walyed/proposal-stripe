@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{TITLE}}</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      min-height: 100vh;
+      background: url('/background-3.jpeg') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(2px);
+      z-index: -1;
+    }
+
+    .proposal-container {
+      position: relative;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+      width: 100%;
+      padding: 30px;
+    }
+
+    .proposal-header {
+      margin-bottom: 20px;
+      border-bottom: 2px solid #f0f0f0;
+      padding-bottom: 15px;
+    }
+
+    .proposal-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .proposal-header h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #667eea;
+    }
+
+    .proposal-description {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #555;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      border-left: 3px solid #667eea;
+    }
+
+    .amount-section {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      border: 2px solid #f0f0f0;
+    }
+
+    .amount-label {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    .amount-value {
+      font-size: 36px;
+      font-weight: bold;
+      color: #ff8c00;
+    }
+
+    .billing-note {
+      font-size: 12px;
+      font-style: italic;
+      color: #888;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .pay-button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 14px 40px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity 0.3s, transform 0.2s;
+      width: 100%;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .pay-button:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .secure-note {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 11px;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+  <div class="proposal-container">
+    <div class="proposal-header">
+      <h1>{{CLIENT_NAME_HEADER}}</h1>
+      <h2>{{PROPOSAL_TITLE}}</h2>
+    </div>
+
+    <div class="proposal-description">{{PROPOSAL_DESCRIPTION}}</div>
+
+    <div class="amount-section">
+      <div class="amount-label">Amount Due</div>
+      <div class="amount-value">{{AMOUNT}}</div>
+    </div>
+
+    <div class="billing-note">{{BILLING_NOTE}}</div>
+
+    <a href="/pay/{{PROPOSAL_ID}}" class="pay-button">Proceed to Payment</a>
+
+    <div class="secure-note">🔒 Secure payment powered by Stripe</div>
+  </div>
+</body>
+</html>

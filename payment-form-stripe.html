@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{TITLE}}</title>
+  <!-- Stripe.js -->
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      min-height: 100vh;
+      height: 100vh;
+      background: url('/background-3.jpeg') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(2px);
+      z-index: -1;
+    }
+
+    .container {
+      position: relative;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      max-width: 420px;
+      width: 100%;
+      padding: 10px;
+    }
+
+    h1 {
+      font-size: 16px;
+      margin-bottom: 5px;
+      color: #333;
+    }
+
+    .proposal-info {
+      background: #f8f9fa;
+      padding: 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .proposal-info h2 {
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: #2c3e50;
+    }
+
+    .authorization-box {
+      background: white;
+      border: 2px solid #e0e0e0;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .authorization-box h2 {
+      font-size: 14px;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .auth-text {
+      font-size: 10px;
+      line-height: 1.4;
+      margin-bottom: 5px;
+      color: #555;
+      text-align: left;
+    }
+
+    .amount {
+      font-size: 26px;
+      font-weight: bold;
+      color: #ff8c00;
+      margin: 6px 0;
+      text-align: center;
+    }
+
+    .checkbox-wrapper {
+      display: flex;
+      align-items: flex-start;
+      margin-top: 8px;
+      padding: 6px;
+      background: #f8f9fa;
+      border-radius: 4px;
+    }
+
+    .checkbox-wrapper input[type="checkbox"] {
+      width: auto;
+      margin-right: 8px;
+      margin-top: 3px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checkbox-wrapper label {
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 0;
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 6px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: #333;
+    }
+
+    input {
+      width: 100%;
+      padding: 7px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #5469d4;
+    }
+
+    #card-element {
+      padding: 7px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background: white;
+    }
+
+    #card-errors {
+      color: #e74c3c;
+      font-size: 10px;
+      margin-top: 3px;
+      min-height: 12px;
+    }
+
+    .submit-button {
+      width: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .submit-button:hover {
+      opacity: 0.9;
+    }
+
+    .submit-button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .success-message {
+      background: #d4edda;
+      color: #155724;
+      padding: 6px;
+      border-radius: 5px;
+      margin-top: 6px;
+      display: none;
+      font-size: 11px;
+    }
+
+    .error-message {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 6px;
+      border-radius: 5px;
+      margin-top: 6px;
+      display: none;
+      font-size: 11px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Debit Card Payment</h1>
+
+    <div class="authorization-box">
+      <h2>Authorization for Automatic Payments</h2>
+      <p class="auth-text">I authorize Arma Agency to automatically charge my payment method (selected below) for amounts due based on the billing schedule outlined in our agreement and signed proposal. Charges will begin on the Kickoff date and will recur as agreed upon in the contract (e.g., monthly, milestone-based, etc.).</p>
+      <p class="auth-text">I understand that I will be notified of billing changes as applicable, and cancellation of billing is based on my contract (6 month terms and 30 day notice beyond the 6 months).</p>
+      <div class="amount">{{AMOUNT}}</div>
+      <div class="checkbox-wrapper">
+        <input type="checkbox" id="auth-checkbox" required />
+        <label for="auth-checkbox">I agree to the authorization for automatic payments</label>
+      </div>
+    </div>
+
+    <form id="payment-form">
+      <div class="form-group">
+        <label>Name on Card</label>
+        <input type="text" id="card-name" required placeholder="John Doe" />
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="email" required placeholder="john@example.com" />
+      </div>
+
+      <div class="form-group">
+        <label>Card Information</label>
+        <div id="card-element"></div>
+        <div id="card-errors"></div>
+      </div>
+
+      <div id="success-message" class="success-message"></div>
+      <div id="error-message" class="error-message"></div>
+
+      <button type="submit" id="submit-button" class="submit-button">
+        Complete Payment
+      </button>
+    </form>
+  </div>
+
+  <script>
+    const proposalId = '{{PROPOSAL_ID}}';
+    const amount = parseInt('{{AMOUNT}}'); // Amount is already in cents
+    const billingNote = '{{BILLING_NOTE}}';
+    const isRecurring = '{{IS_RECURRING}}' === 'true';
+
+    // Initialize Stripe
+    const stripe = Stripe('{{STRIPE_PUBLISHABLE_KEY}}');
+    const elements = stripe.elements();
+
+    // Create card element (Link disabled to avoid HTTPS requirement)
+    const cardElement = elements.create('card', {
+      style: {
+        base: {
+          fontSize: '16px',
+          color: '#32325d',
+          '::placeholder': {
+            color: '#aab7c4',
+          },
+        },
+        invalid: {
+          color: '#e74c3c',
+        },
+      },
+      disableLink: true
+    });
+
+    cardElement.mount('#card-element');
+
+    // Handle real-time validation errors from the card Element
+    cardElement.on('change', (event) => {
+      const displayError = document.getElementById('card-errors');
+      if (event.error) {
+        displayError.textContent = event.error.message;
+      } else {
+        displayError.textContent = '';
+      }
+    });
+
+    // Handle form submission
+    const form = document.getElementById('payment-form');
+    const submitButton = document.getElementById('submit-button');
+    const successMessage = document.getElementById('success-message');
+    const errorMessage = document.getElementById('error-message');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      submitButton.disabled = true;
+      submitButton.innerHTML = '<span class="spinner"></span> Processing...';
+      successMessage.style.display = 'none';
+      errorMessage.style.display = 'none';
+
+      const name = document.getElementById('card-name').value;
+      const email = document.getElementById('email').value;
+
+      try {
+        if (isRecurring) {
+          // Create subscription
+          await handleSubscription(name, email);
+        } else {
+          // One-time payment
+          await handleOneTimePayment(name, email);
+        }
+      } catch (error) {
+        console.error('Payment error:', error);
+        showError('Payment failed: ' + error.message);
+        submitButton.disabled = false;
+        submitButton.textContent = 'Complete Payment';
+      }
+    });
+
+    async function handleOneTimePayment(name, email) {
+      // Create Payment Intent
+      const response = await fetch('/api/create-payment-intent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          proposalId: proposalId,
+          amount: amount,
+          email: email,
+          name: name,
+        }),
+      });
+
+      const data = await response.json();
+      
+      if (!response.ok || data.error) {
+        throw new Error(data.error || 'Failed to create payment intent');
+      }
+      
+      const { clientSecret } = data;
+
+      // Confirm the payment
+      const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+        payment_method: {
+          card: cardElement,
+          billing_details: {
+            name: name,
+            email: email,
+          },
+        },
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      if (paymentIntent.status === 'succeeded') {
+        showSuccess('✅ Payment successful! Thank you.');
+        submitButton.textContent = 'Payment Complete';
+        form.querySelectorAll('input, button').forEach(el => el.disabled = true);
+      }
+    }
+
+    async function handleSubscription(name, email) {
+      // Create payment method
+      const { error, paymentMethod } = await stripe.createPaymentMethod({
+        type: 'card',
+        card: cardElement,
+        billing_details: {
+          name: name,
+          email: email,
+        },
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      // Create subscription
+      const response = await fetch('/api/create-subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          proposalId: proposalId,
+          email: email,
+          name: name,
+          paymentMethodId: paymentMethod.id,
+        }),
+      });
+
+      const data = await response.json();
+      
+      if (!response.ok || data.error) {
+        throw new Error(data.error || 'Failed to create subscription');
+      }
+      
+      const { clientSecret, status } = data;
+
+      // Confirm first payment if needed
+      if (clientSecret === 'paid') {
+        // Payment already completed
+        showSuccess('✅ Subscription activated! You will be charged monthly.');
+      } else if (status === 'incomplete' && clientSecret) {
+        const { error: confirmError } = await stripe.confirmCardPayment(clientSecret);
+        if (confirmError) {
+          throw new Error(confirmError.message);
+        }
+        showSuccess('✅ Subscription activated! You will be charged monthly.');
+      } else {
+        showSuccess('✅ Subscription activated! You will be charged monthly.');
+      }
+
+      submitButton.textContent = 'Subscription Active';
+      form.querySelectorAll('input, button').forEach(el => el.disabled = true);
+    }
+
+    function showSuccess(message) {
+      successMessage.textContent = message;
+      successMessage.style.display = 'block';
+    }
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.style.display = 'block';
+    }
+  </script>
+</body>
+</html>

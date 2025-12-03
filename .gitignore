@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Vercel
+.vercel
+
+# Backups and zips
+*.zip
+*.backup
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{TITLE}}</title>
+  <!-- Plaid Link SDK -->
+  <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      min-height: 100vh;
+      background: url('{{BACKGROUND_IMAGE}}') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px 20px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(3px);
+      z-index: 1;
+    }
+
+    .form-container {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 5px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      max-width: 680px;
+      width: 100%;
+      padding: 12px 22px;
+      overflow: visible;
+    }
+
+    .form-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    .proposal-info {
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 5px;
+      margin-bottom: 12px;
+      font-size: 11px;
+    }
+
+    .proposal-info h2 {
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #2c3e50;
+    }
+
+    .proposal-info .amount {
+      font-size: 16px;
+      font-weight: bold;
+      color: #ff8c00;
+      margin: 8px 0;
+    }
+
+    .form-section {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 9px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 3px;
+    }
+
+    .required {
+      color: #e74c3c;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 24px;
+      padding: 4px 6px;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      font-size: 11px;
+      transition: border-color 0.3s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #ff8c00;
+    }
+
+
+
+    /* Manual section */
+    .manual-section {
+      display: none;
+    }
+
+    .manual-section.active {
+      display: block;
+    }
+
+    .name-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .submit-button {
+      background: #ff8c00;
+      color: white;
+      border: none;
+      padding: 6px 20px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      min-width: 80px;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .submit-button:hover {
+      background: #e67e00;
+    }
+
+    .submit-button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .authorization-section {
+      background: #f8f9fa;
+      padding: 6px;
+      border-radius: 3px;
+      margin-top: 6px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .checkbox-text {
+      font-size: 9px;
+      color: #555;
+      line-height: 1.2;
+    }
+
+    input[type="checkbox"] {
+      margin-top: 2px;
+      cursor: pointer;
+    }
+
+    .error-message {
+      color: #c33;
+      font-size: 12px;
+      margin-top: 12px;
+      padding: 12px;
+      background: #fee;
+      border: 1px solid #fcc;
+      border-radius: 5px;
+      display: none;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    .success-message {
+      color: #2e7d32;
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 12px;
+      padding: 12px;
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      border-radius: 5px;
+      display: none;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    .info-message {
+      color: #1976d2;
+      font-size: 12px;
+      margin-top: 12px;
+      padding: 12px;
+      background: #e3f2fd;
+      border: 1px solid #90caf9;
+      border-radius: 5px;
+      display: none;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    .bank-connected {
+      background: #e8f5e9;
+      border: 2px solid #4CAF50;
+      padding: 12px;
+      border-radius: 5px;
+      margin: 12px 0;
+      display: none;
+    }
+
+    .bank-connected h4 {
+      color: #2e7d32;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .bank-connected p {
+      font-size: 10px;
+      color: #555;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .status-badge.verified {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .status-badge.pending {
+      background: #FF9800;
+      color: white;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <form id="payment-form">
+      <h1 class="form-title">Bank Account Authorization Form</h1>
+
+      <div class="proposal-info">
+        <h2>{{CLIENT_NAME}}</h2>
+        <p><strong>{{PROPOSAL_TITLE}}</strong></p>
+        <div style="white-space: pre-wrap; margin: 8px 0;">{{PROPOSAL_DESCRIPTION}}</div>
+        <div class="amount">Amount: {{AMOUNT}}</div>
+        <p style="font-style: italic; color: #666;">{{BILLING_NOTE}}</p>
+      </div>
+
+      <!-- Manual Entry Section -->
+      <div class="manual-section active" id="manual-section">
+        <p style="font-size: 10px; color: #666; margin-bottom: 12px; padding: 8px; background: #f0f9ff; border-radius: 4px; border-left: 3px solid #4CAF50;">
+          💡 <strong>Instant Verification via Plaid:</strong> Enter your bank details below. We'll verify them instantly using Plaid's secure API.
+        </p>
+        
+        <div class="form-section">
+          <label class="field-label">Account Holder Name <span class="required">*</span></label>
+          <input type="text" class="form-input" id="account-holder-name" placeholder="Full name on account" />
+        </div>
+
+        <div class="form-section">
+          <label class="field-label">Routing Number <span class="required">*</span></label>
+          <input type="text" class="form-input" id="routing-number" placeholder="9 digits" maxlength="9" pattern="[0-9]{9}" />
+        </div>
+
+        <div class="form-section">
+          <label class="field-label">Account Number <span class="required">*</span></label>
+          <input type="text" class="form-input" id="account-number" placeholder="Account number" maxlength="17" />
+        </div>
+
+        <div class="form-section">
+          <label class="field-label">Account Type <span class="required">*</span></label>
+          <select class="form-input" id="account-type">
+            <option value="">Select account type</option>
+            <option value="checking">Checking</option>
+            <option value="savings">Savings</option>
+          </select>
+        </div>
+
+        <div class="form-section">
+          <label class="field-label">Email <span class="required">*</span></label>
+          <input type="email" class="form-input" id="manual-email" placeholder="your@email.com" />
+        </div>
+
+        <p style="font-size: 9px; color: #4CAF50; margin: 8px 0;">
+          🔒 Verified instantly via Plaid Auth API • No micro-deposits needed
+        </p>
+      </div>
+
+      <!-- Authorization -->
+      <div class="authorization-section">
+        <label class="checkbox-label">
+          <input type="checkbox" name="authorization" id="authorization" required />
+          <span class="checkbox-text">
+            I authorize to store my payment information and to make automatic payments in advance of work as outlined in the Terms & Conditions in my proposal.
+          </span>
+        </label>
+      </div>
+
+      <div class="error-message" id="error-message"></div>
+      <div class="success-message" id="success-message"></div>
+      <div class="info-message" id="info-message"></div>
+
+      <button type="submit" class="submit-button" id="submitBtn">Complete Payment</button>
+    </form>
+  </div>
+
+  <script>
+    // =========================================================================
+    // GLOBAL STATE
+    // =========================================================================
+    
+    const proposalId = '{{PROPOSAL_ID}}';
+
+    // =========================================================================
+    // UTILITY FUNCTIONS
+    // =========================================================================
+    
+    function hideMessages() {
+      document.getElementById('error-message').style.display = 'none';
+      document.getElementById('success-message').style.display = 'none';
+      document.getElementById('info-message').style.display = 'none';
+    }
+
+    function showError(message) {
+      const errorEl = document.getElementById('error-message');
+      errorEl.textContent = message;
+      errorEl.style.display = 'block';
+      document.getElementById('success-message').style.display = 'none';
+      document.getElementById('info-message').style.display = 'none';
+    }
+
+    function showSuccess(message) {
+      const successEl = document.getElementById('success-message');
+      successEl.textContent = message;
+      successEl.style.display = 'block';
+      document.getElementById('error-message').style.display = 'none';
+      document.getElementById('info-message').style.display = 'none';
+    }
+
+    function showInfo(message) {
+      const infoEl = document.getElementById('info-message');
+      infoEl.textContent = message;
+      infoEl.style.display = 'block';
+    }
+
+    // =========================================================================
+    // FORM SUBMISSION
+    // =========================================================================
+
+    const form = document.getElementById('payment-form');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner"></span> Processing...';
+      hideMessages();
+
+      try {
+        await handleManualPayment();
+      } catch (error) {
+        console.error('Payment error:', error);
+        showError('Payment failed: ' + error.message);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Complete Payment';
+      }
+    });
+
+    /**
+     * Handle manual payment entry
+     * Uses Dwolla for ACH transfers
+     */
+    async function handleManualPayment() {
+      const accountHolderName = document.getElementById('account-holder-name').value.trim();
+      const routingNumber = document.getElementById('routing-number').value.trim();
+      const accountNumber = document.getElementById('account-number').value.trim();
+      const accountType = document.getElementById('account-type').value;
+      const email = document.getElementById('manual-email').value.trim();
+
+      // Validate
+      if (!accountHolderName || !routingNumber || !accountNumber || !accountType || !email) {
+        showError('Please fill in all required fields');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Complete Payment';
+        return;
+      }
+
+      if (!/^\d{9}$/.test(routingNumber)) {
+        showError('Routing number must be exactly 9 digits');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Complete Payment';
+        return;
+      }
+
+      // Step 1: Create Dwolla customer
+      console.log('🔄 Creating customer...');
+      submitBtn.innerHTML = '<span class="spinner"></span> Creating customer...';
+
+      const customerResponse = await fetch('/api/create-dwolla-customer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email,
+          firstName: accountHolderName.split(' ')[0] || 'Customer',
+          lastName: accountHolderName.split(' ').slice(1).join(' ') || 'User',
+        }),
+      });
+
+      const customerResult = await customerResponse.json();
+
+      if (!customerResult.success) {
+        throw new Error(customerResult.error || 'Failed to create customer');
+      }
+
+      console.log('✅ Customer created:', customerResult.customerId);
+
+      // Step 2: Verify bank account via Plaid Auth API and create Dwolla funding source
+      console.log('🔄 Verifying bank account via Plaid Auth API...');
+      submitBtn.innerHTML = '<span class="spinner"></span> Verifying with Plaid...';
+
+      const fundingSourceResponse = await fetch('/api/verify-bank-with-plaid', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerId: customerResult.customerId,
+          routingNumber: routingNumber,
+          accountNumber: accountNumber,
+          accountType: accountType,
+          name: accountHolderName,
+          email: email,
+        }),
+      });
+
+      const fundingSourceResult = await fundingSourceResponse.json();
+
+      if (!fundingSourceResult.success) {
+        throw new Error(fundingSourceResult.error || 'Failed to add bank account');
+      }
+
+      console.log('✅ Funding source created:', fundingSourceResult.fundingSourceId);
+
+      // Check verification status (should be verified instantly in sandbox)
+      if (fundingSourceResult.verified) {
+        // Verified instantly! Create subscription
+        console.log('✅ Bank verified instantly');
+        console.log('🔄 Creating subscription...');
+        submitBtn.innerHTML = '<span class="spinner"></span> Creating subscription...';
+
+        const subscriptionResponse = await fetch('/api/create-subscription', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            proposalId: proposalId,
+            customerId: customerResult.customerId,
+            fundingSourceId: fundingSourceResult.fundingSourceId,
+          }),
+        });
+
+        const subscriptionResult = await subscriptionResponse.json();
+
+        if (!subscriptionResult.success) {
+          throw new Error(subscriptionResult.error || 'Failed to create subscription');
+        }
+
+        showSuccess('✅ Payment initiated! Bank verified instantly via Plaid (no micro-deposits needed).');
+        submitBtn.textContent = 'Payment Complete';
+        form.querySelectorAll('input, button, select').forEach(el => el.disabled = true);
+
+      } else {
+        // Should not happen in sandbox, but handle gracefully
+        showInfo(
+          '⚠️ Bank account added. Verification in progress. ' +
+          'In sandbox this should be instant. Please check server logs.'
+        );
+        submitBtn.textContent = 'Verification Pending';
+        submitBtn.disabled = true;
+      }
+    }
+  </script>
+</body>
+</html>
